@@ -4,6 +4,11 @@ namespace controleFinanceiro.Dtos
 {
     public class MovimentacaoDto
     {
+        [Required(ErrorMessage = "O tipo é obrigatório.")]
+        [RegularExpression("^(Receita|Despesa)$",
+            ErrorMessage = "O tipo deve ser 'Receita' ou 'Despesa'.")]
+        public string Tipo { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "O valor é obrigatório.")]
         [Range(0.01, float.MaxValue, ErrorMessage = "O valor deve ser maior que zero.")]
         public float? Valor { get; set; }

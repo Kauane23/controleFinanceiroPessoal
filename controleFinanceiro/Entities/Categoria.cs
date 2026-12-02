@@ -13,9 +13,6 @@ namespace controleFinanceiro.Entities
         [Column("nome")]
         public string Nome { get; set; } = string.Empty;
 
-        [Column("tipo")]
-        public string Tipo { get; set; } = string.Empty;
-
         public ICollection<Movimentacao> Movimentacoes { get; set; }
     = new List<Movimentacao>();
     }

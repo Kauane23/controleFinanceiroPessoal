@@ -27,7 +27,6 @@ namespace controleFinanceiro.Services
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
-        // Lista as movimentações de uma conta (null se a conta não existir).
         // Só é usado se o ContaController tiver o endpoint /contas/{id}/movimentacoes.
         public async Task<ICollection<MovimentacaoResponseDto>?> FindMovimentacoes(int id)
         {
@@ -44,9 +43,12 @@ namespace controleFinanceiro.Services
 
         public async Task<ContaResponseDto> Create(ContaDto data)
         {
-            await ValidarDados(data);
+            await ValidarUsuario(data);
 
             var conta = _mapper.Map<Conta>(data);
+
+            // A conta nasce com saldo zero; as movimentações atualizam depois.
+            conta.SaldoAtual = 0;
 
             await _context.Contas.AddAsync(conta);
             await _context.SaveChangesAsync();
@@ -64,8 +66,9 @@ namespace controleFinanceiro.Services
                 return false;
             }
 
-            await ValidarDados(data);
+            await ValidarUsuario(data);
 
+            // O saldo não vem do DTO, então não é alterado aqui.
             _mapper.Map(data, conta);
             await _context.SaveChangesAsync();
 
@@ -94,13 +97,8 @@ namespace controleFinanceiro.Services
             return true;
         }
 
-        private async Task ValidarDados(ContaDto data)
+        private async Task ValidarUsuario(ContaDto data)
         {
-            if (data.SaldoAtual is null)
-            {
-                throw new ArgumentException("O saldo é obrigatório.");
-            }
-
             var usuarioExiste = await _context.Usuarios
                 .AnyAsync(x => x.Id == data.UsuarioId);
 

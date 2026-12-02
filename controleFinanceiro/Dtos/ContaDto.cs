@@ -2,6 +2,8 @@
 
 namespace controleFinanceiro.Dtos
 {
+    // O saldo não é informado no cadastro: ele começa em 0
+    // e é atualizado automaticamente pelas movimentações.
     public class ContaDto
     {
         [StringLength(100)]
@@ -13,9 +15,6 @@ namespace controleFinanceiro.Dtos
         [Required(ErrorMessage = "O tipo da conta é obrigatório.")]
         [StringLength(100)]
         public string Tipo { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "O saldo é obrigatório.")]
-        public float? SaldoAtual { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "Informe um usuário válido.")]
         public int UsuarioId { get; set; }

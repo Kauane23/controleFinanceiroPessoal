@@ -10,6 +10,10 @@ namespace controleFinanceiro.Entities
         [Column("id_movimentacao")]
         public int Id { get; set; }
 
+        // "Receita" (soma no saldo) ou "Despesa" (subtrai do saldo)
+        [Column("tipo")]
+        public string Tipo { get; set; } = string.Empty;
+
         [Column("valor")]
         public float Valor { get; set; }
 
