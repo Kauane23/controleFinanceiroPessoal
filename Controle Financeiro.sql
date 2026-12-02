@@ -14,21 +14,21 @@ CREATE TABLE Conta (
     id_conta INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100),
     nome_instituicao VARCHAR(150),
-    tipo VARCHAR(100)NOT NULL,
-    saldo_atual FLOAT NOT NULL,
+    tipo VARCHAR(100) NOT NULL,
+    saldo_atual FLOAT NOT NULL DEFAULT 0,
     id_usuario_fk INT NOT NULL,
     FOREIGN KEY (id_usuario_fk) REFERENCES Usuario (id_usuario)
 );
 
 CREATE TABLE Categoria (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    tipo VARCHAR(100) NOT NULL
+    nome VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE Movimentacao (
     id_movimentacao INT AUTO_INCREMENT PRIMARY KEY,
-    valor float NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    valor FLOAT NOT NULL,
     data_movimentacao DATE NOT NULL,
     descricao TEXT,
     id_conta_fk INT NOT NULL,
