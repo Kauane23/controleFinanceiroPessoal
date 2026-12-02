@@ -29,6 +29,8 @@ namespace controleFinanceiro.Services
 
         public async Task<MovimentacaoResponseDto> Create(MovimentacaoDto data)
         {
+            await ValidarReferencias(data);
+
             var movimentacao = _mapper.Map<Movimentacao>(data);
 
             await _context.Movimentacoes.AddAsync(movimentacao);
@@ -46,6 +48,8 @@ namespace controleFinanceiro.Services
             {
                 return false;
             }
+
+            await ValidarReferencias(data);
 
             _mapper.Map(data, movimentacao);
             await _context.SaveChangesAsync();
@@ -67,6 +71,21 @@ namespace controleFinanceiro.Services
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        // Evita o erro de chave estrangeira quando o id da conta
+        // ou da categoria não existe.
+        private async Task ValidarReferencias(MovimentacaoDto data)
+        {
+            if (!await _context.Contas.AnyAsync(x => x.Id == data.ContaId))
+            {
+                throw new ArgumentException("Conta não encontrada.");
+            }
+
+            if (!await _context.Categorias.AnyAsync(x => x.Id == data.CategoriaId))
+            {
+                throw new ArgumentException("Categoria não encontrada.");
+            }
         }
     }
 }

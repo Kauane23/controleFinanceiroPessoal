@@ -10,7 +10,7 @@ namespace controleFinanceiro.Entities
         [Column("id_usuario")]
         public int Id { get; set; }
 
-        [Column("nome")]
+        [Column("nome_completo")]
         public string Nome { get; set; } = string.Empty;
 
         [Column("email")]

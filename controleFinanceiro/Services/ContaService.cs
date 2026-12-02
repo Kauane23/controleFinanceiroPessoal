@@ -27,20 +27,24 @@ namespace controleFinanceiro.Services
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
+        // Lista as movimentações de uma conta (null se a conta não existir).
+        // Só é usado se o ContaController tiver o endpoint /contas/{id}/movimentacoes.
+        public async Task<ICollection<MovimentacaoResponseDto>?> FindMovimentacoes(int id)
+        {
+            if (!await _context.Contas.AnyAsync(x => x.Id == id))
+            {
+                return null;
+            }
+
+            return await _context.Movimentacoes
+                .Where(x => x.ContaId == id)
+                .ProjectTo<MovimentacaoResponseDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
+        }
+
         public async Task<ContaResponseDto> Create(ContaDto data)
         {
-            if (data.SaldoAtual is null)
-            {
-                throw new ArgumentException("O saldo é obrigatório.");
-            }
-
-            var usuarioExiste = await _context.Usuarios
-                .AnyAsync(x => x.Id == data.UsuarioId);
-
-            if (!usuarioExiste)
-            {
-                throw new ArgumentException("Usuário não encontrado.");
-            }
+            await ValidarDados(data);
 
             var conta = _mapper.Map<Conta>(data);
 
@@ -60,18 +64,7 @@ namespace controleFinanceiro.Services
                 return false;
             }
 
-            if (data.SaldoAtual is null)
-            {
-                throw new ArgumentException("O saldo é obrigatório.");
-            }
-
-            var usuarioExiste = await _context.Usuarios
-                .AnyAsync(x => x.Id == data.UsuarioId);
-
-            if (!usuarioExiste)
-            {
-                throw new ArgumentException("Usuário não encontrado.");
-            }
+            await ValidarDados(data);
 
             _mapper.Map(data, conta);
             await _context.SaveChangesAsync();
@@ -89,10 +82,32 @@ namespace controleFinanceiro.Services
                 return false;
             }
 
+            if (await _context.Movimentacoes.AnyAsync(x => x.ContaId == id))
+            {
+                throw new ArgumentException(
+                    "Não é possível excluir: a conta possui movimentações.");
+            }
+
             _context.Contas.Remove(conta);
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        private async Task ValidarDados(ContaDto data)
+        {
+            if (data.SaldoAtual is null)
+            {
+                throw new ArgumentException("O saldo é obrigatório.");
+            }
+
+            var usuarioExiste = await _context.Usuarios
+                .AnyAsync(x => x.Id == data.UsuarioId);
+
+            if (!usuarioExiste)
+            {
+                throw new ArgumentException("Usuário não encontrado.");
+            }
         }
     }
 }

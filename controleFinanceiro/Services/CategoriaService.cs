@@ -64,6 +64,12 @@ namespace controleFinanceiro.Services
                 return false;
             }
 
+            if (await _context.Movimentacoes.AnyAsync(x => x.CategoriaId == id))
+            {
+                throw new ArgumentException(
+                    "Não é possível excluir: a categoria está sendo usada em movimentações.");
+            }
+
             _context.Categorias.Remove(categoria);
 
             await _context.SaveChangesAsync();
